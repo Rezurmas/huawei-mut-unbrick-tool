@@ -4,7 +4,9 @@ import threading
 import time
 
 sys.path.insert(0, '.')
-from unbrick_tool import UnbrickGUI, MODELS, MutEngine, SafetyChecker, NetworkManager
+from huawei_mut.gui import UnbrickGUI
+from huawei_mut.models import MODELS
+from huawei_mut.network import NetworkManager
 
 import tkinter as tk
 

@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.1.0] - 2026-12-06
+
+### Changed
+- Kod rozbity na pakiet `huawei_mut/` (constants, models, protocol, network, safety, engine, gui, cli); `unbrick_tool.py` to cienka nakladka.
+- Silnik: pakiety budowane raz (CRC raz, nie na kazde przejscie), stala czestotliwosc bez dryfu, watchdog faktycznie dziala,
+  chwilowe bledy `sendto` sa ponawiane (wczesniej pierwszy blad przerywal flash).
+- Siec: jedno wywolanie PowerShell zamiast kilku (cache 3 s), niezalezne od jezyka Windows; nazwy kart z apostrofem poprawnie cytowane;
+  kopia stanu sieci w `%LOCALAPPDATA%\huawei-mut-unbrick` (nie w katalogu roboczym); przywracanie z kopii (stale IP/DHCP).
+- Domyslny `TTL=1` (0 = pakiety nie wychodza na kabel; nie zweryfikowane na sprzecie, dlatego `--ttl` zostaje) i interwal z presetu modelu (WS7x00: 2 ms).
+- `relaunch_as_admin` poprawnie cytuje argumenty.
+- Presety modeli: pole `verified` + zrodla; usuniete twierdzenie "secure boot = recovery niemozliwe" (patrz README).
+
+### Added
+- `--dry-run`: plan wysylki bez wysylania.
+- `--list-models`, `--check-ini`, `--model`, `--expert`, `--no-listen`; CLI uruchamia te same kontrole bezpieczenstwa co GUI.
+- Walidacja INI: `INI_CRC_SUM`, rozmiar, CRC firmware, wykrywanie CRLF (git autocrlf psuje sume).
+- `.gitattributes` (`*.ini eol=lf`), testy `tests/test_core.py`.
+
+### Removed
+- Python 3.7 (min. 3.8); twarda sciezka uzytkownika w `_setup_admin.ps1`.
+
 ## [1.0.0] - 2026-05-24
 
 ### 🎉 Initial community release

@@ -36,8 +36,9 @@ foreach ($r in $rules) {
 # 3) Regula firewalla per-aplikacja (HuaweiMUT.exe)
 Write-Host ""
 Write-Host "[3/3] Dodaje reguly per-aplikacja (HuaweiMUT.exe)..." -ForegroundColor Yellow
-$mutPath = "c:\Users\rezur\Desktop\ini-firmware-ws7100-ws7200-xd20-main\WS7200---WS1000-Firmware-Bins-and-Tools-main\MUT\HuaweiMUT.exe"
-if (Test-Path $mutPath) {
+# Sciezka do oryginalnego HuaweiMUT.exe: ustaw zmienna srodowiskowa HUAWEI_MUT_EXE (opcjonalne).
+$mutPath = $env:HUAWEI_MUT_EXE
+if ($mutPath -and (Test-Path $mutPath)) {
     foreach ($dir in @('Inbound','Outbound')) {
         $name = "HuaweiMUT-App-$dir"
         $existing = Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue

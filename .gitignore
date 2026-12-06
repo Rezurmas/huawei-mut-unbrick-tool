@@ -99,3 +99,10 @@ _research/fcc_test_setup_jnb.pdf
 # Utility extract scripts (development only)
 _research/extract_native_images.py
 _research/extract_pdf_images.py
+graphify-out/
+
+# artefakty
+graphify-out/
+_unbrick_log_*.txt
+_unbrick_network_backup.json
+_unbrick_disabled_adapters.json

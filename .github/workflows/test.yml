@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.7", "3.8", "3.9", "3.10", "3.11", "3.12"]
+        python-version: ["3.8", "3.9", "3.10", "3.11", "3.12", "3.13"]
 
     steps:
       - uses: actions/checkout@v4
@@ -28,20 +28,20 @@ jobs:
           python -m pip install pyflakes ruff
 
       - name: Syntax check
-        run: python -m py_compile unbrick_tool.py
+        run: python -m compileall -q huawei_mut unbrick_tool.py
 
       - name: Pyflakes
-        run: python -m pyflakes unbrick_tool.py
+        run: python -m pyflakes huawei_mut unbrick_tool.py
 
       - name: Ruff (allow style warnings)
-        run: python -m ruff check unbrick_tool.py --select F --output-format=concise
+        run: python -m ruff check huawei_mut unbrick_tool.py --select F --output-format=concise
         continue-on-error: true
 
-      - name: Custom audit
-        run: python _test_audit.py
+      - name: Unit tests
+        run: python -m unittest discover -s tests
 
       - name: CLI list-adapters
-        run: python unbrick_tool.py --cli --list-adapters
+        run: python -m huawei_mut --list-adapters
 
   lint:
     runs-on: ubuntu-latest
@@ -57,4 +57,4 @@ jobs:
         run: pip install ruff
 
       - name: Ruff check
-        run: ruff check unbrick_tool.py --select F,E9 --output-format=concise
+        run: ruff check huawei_mut unbrick_tool.py --select F,E9 --output-format=concise
