@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.2.0] - 2026-12-06
+
+### Changed
+- GUI rewritten in an inverted Swiss style: white type on black, no colour. Narrow left rail with the title, large grey section numerals (Bahnschrift), light display face (Segoe UI Light), body in Segoe UI, data and log in Cascadia Mono; spacing on an 8 px module. About 620 lines instead of about 1000.
+- Slow actions (PowerShell, ping, adapter listing, safety checks) run in the background, so the window no longer freezes.
+- Pre-flight list refreshes automatically when the model, files or adapter change; the transfer panel shows pass, packets, MB, elapsed time and router replies.
+- Safety messages and model notes are in English; the model notes open from a Notes button.
+
 ## [1.1.0] - 2026-12-06
 
 ### Changed

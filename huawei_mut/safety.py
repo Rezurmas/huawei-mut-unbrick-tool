@@ -56,33 +56,33 @@ class SafetyChecker:
     # ---- kontrole -----------------------------------------------------------
     def _admin(self):
         if is_admin():
-            self._add("Admin uprawnienia", "Proces uruchomiony jako Admin", "PASS", "OK")
+            self._add("Administrator", "Running as Administrator", "PASS", "OK")
         else:
-            self._add("Admin uprawnienia", "Wymagane do bind portu 13456 + zmiany IP karty", "FAIL",
-                      "Restart jako Administrator", fixable=True, fix_action=relaunch_as_admin)
+            self._add("Administrator", "Needed to bind port 13456 and change adapter IP", "FAIL",
+                      "Restart as Administrator", fixable=True, fix_action=relaunch_as_admin)
         if sys.version_info < (3, 8):
-            self._add("Python version", "Wymagane >= 3.8", "FAIL", f"Masz {sys.version}")
+            self._add("Python version", "Python 3.8 or newer required", "FAIL", f"Masz {sys.version}")
 
     def _firmware(self, exists: bool):
         if not self.firmware_path:
-            return self._add("Firmware file", "Plik .bin firmware", "FAIL", "Nie wybrano pliku")
+            return self._add("Firmware file", "Firmware image", "FAIL", "No file selected")
         if not exists:
-            return self._add("Firmware file", "", "FAIL", f"Plik nie istnieje: {self.firmware_path}")
+            return self._add("Firmware file", "", "FAIL", f"File not found: {self.firmware_path}")
         size = os.path.getsize(self.firmware_path)
         if size < 1024 * 1024:
-            self._add("Firmware file", "", "WARN", f"Plik tylko {size} bytes - prawdopodobnie uszkodzony", blocking=False)
+            self._add("Firmware file", "", "WARN", f"Only {size} bytes - probably damaged", blocking=False)
         else:
             self._add("Firmware file", f"{size:,} bytes", "PASS")
         ok, magic = check_firmware_magic(self.firmware_path)
         if ok:
-            self._add("Firmware magic", "Huawei magic 0x1AF00F1A na offset 0x4", "PASS")
+            self._add("Firmware magic", "Huawei magic 0x1AF00F1A at offset 0x4", "PASS")
         else:
-            self._add("Firmware magic", "Magic NIE pasuje - to NIE Huawei firmware?", "WARN",
-                      f"Magic={magic.hex()} (oczekiwane: 1af00f1a)", blocking=False)
+            self._add("Firmware magic", "Magic does not match - not a Huawei image?", "WARN",
+                      f"Magic={magic.hex()} (expected 1af00f1a)", blocking=False)
 
     def _ini(self, fw_exists: bool, ini_exists: bool):
         if not ini_exists:
-            return self._add("INI file", "Brak INI - kliknij Generate INI", "FAIL", "INI nie istnieje", fixable=True)
+            return self._add("INI file", "Missing - click Generate INI", "FAIL", "INI does not exist", fixable=True)
         self._add("INI file", os.path.basename(self.ini_path), "PASS")
         try:
             fields = parse_ini(self.ini_path)
@@ -91,52 +91,52 @@ class SafetyChecker:
             return self._add("INI valid", f"INI read error: {e}", "FAIL")
         missing = [k for k in INI_REQUIRED if k not in fields]
         if missing:
-            return self._add("INI valid", f"Brakujace pola: {', '.join(missing)}", "FAIL", "Regenerate INI", fixable=True)
+            return self._add("INI valid", f"Missing fields: {', '.join(missing)}", "FAIL", "Regenerate INI", fixable=True)
         parts = parse_partitions(fields["PARTITIONS"])
         if not parts:
-            return self._add("INI valid", "PARTITIONS jest puste lub zle sformatowane", "FAIL", "Regenerate INI", fixable=True)
+            return self._add("INI valid", "PARTITIONS is empty or malformed", "FAIL", "Regenerate INI", fixable=True)
         # INI_CRC_SUM: CRC32 tresci do 'INI_CRC_SUM=' wlacznie (CRLF psuje sume - git autocrlf!)
         body = raw[: raw.find(b"INI_CRC_SUM=") + len(b"INI_CRC_SUM=")]
         if b"\r" in body:
-            self._add("INI CRC", "INI ma konce linii CRLF", "FAIL", "Zregeneruj INI (zapis z LF)", fixable=True)
+            self._add("INI CRC", "INI has CRLF line endings", "FAIL", "Regenerate the INI (LF endings)", fixable=True)
         elif str(crc32(body)) != fields["INI_CRC_SUM"]:
-            self._add("INI CRC", f"INI_CRC_SUM={fields['INI_CRC_SUM']} != {crc32(body)}", "FAIL", "Zregeneruj INI", fixable=True)
+            self._add("INI CRC", f"INI_CRC_SUM={fields['INI_CRC_SUM']} != {crc32(body)}", "FAIL", "Regenerate the INI", fixable=True)
         else:
-            self._add("INI CRC", "INI_CRC_SUM zgodny", "PASS")
+            self._add("INI CRC", "INI_CRC_SUM matches", "PASS")
         if not fw_exists:
             return
         real = os.path.basename(self.firmware_path)
         if fields.get("IMAGE_NAME") != real:
             self._add("INI valid", f"IMAGE_NAME='{fields.get('IMAGE_NAME')}' != '{real}'", "WARN",
-                      "Router moze odrzucic - zregeneruj INI", blocking=False)
+                      "Router may reject it - regenerate the INI", blocking=False)
         else:
-            self._add("INI valid", f"Wszystkie pola OK ({len(parts)} partycji)", "PASS")
+            self._add("INI valid", f"All fields OK ({len(parts)} partitions)", "PASS")
         size, crc = process_firmware_file(self.firmware_path)
         if fields.get("IMAGE_SIZE") != str(size):
-            self._add("Firmware size", f"INI={fields.get('IMAGE_SIZE')} != plik={size}", "FAIL", "Zregeneruj INI", fixable=True)
+            self._add("Firmware size", f"INI={fields.get('IMAGE_SIZE')} but file is {size}", "FAIL", "Regenerate the INI", fixable=True)
         if fields.get("FIRMWARE_CRC_SUM") == str(crc):
-            self._add("Firmware CRC32", f"INI={crc} == plik", "PASS")
+            self._add("Firmware CRC32", f"INI={crc} matches file", "PASS")
         else:
-            self._add("Firmware CRC32", f"INI={fields.get('FIRMWARE_CRC_SUM')} != plik={crc} (regenerate INI!)", "FAIL", fixable=True)
+            self._add("Firmware CRC32", f"INI={fields.get('FIRMWARE_CRC_SUM')} but file is {crc} (regenerate INI)", "FAIL", fixable=True)
 
     def _adapter(self, a):
         if not self.pc_ip:
-            return self._add("Karta sieciowa", "Brak wybranej karty", "FAIL", "Wybierz adapter")
+            return self._add("Network adapter", "No adapter selected", "FAIL", "Select an adapter")
         if not a:
-            return self._add("Karta sieciowa", f"IP {self.pc_ip} NIE istnieje na zadnej karcie!", "FAIL",
-                             "Ustaw IP w Windows lub uzyj przycisku ustawienia IP")
-        self._add("Karta sieciowa", f"{a.name} ({a.ip})", "PASS")
+            return self._add("Network adapter", f"IP {self.pc_ip} is not assigned to any adapter", "FAIL",
+                             "Set the IP in Windows or use Set static IP")
+        self._add("Network adapter", f"{a.name} ({a.ip})", "PASS")
         if a.is_wifi:
-            self._add("Typ karty (NIE WiFi)", f"WYBRANA WiFi: {a.name}", "FAIL",
-                      "Multicast przez WiFi nie dojdzie do routera. Uzyj Ethernet!")
+            self._add("Adapter type", f"Wi-Fi adapter selected: {a.name}", "FAIL",
+                      "Multicast over Wi-Fi will not reach the router. Use Ethernet.")
         elif a.is_virtual:
-            self._add("Typ karty (NIE WiFi)", f"Karta WIRTUALNA: {a.name}", "WARN", "Upewnij sie, ze to dobra karta", blocking=False)
+            self._add("Adapter type", f"Virtual adapter: {a.name}", "WARN", "Make sure this is the right adapter", blocking=False)
         else:
-            self._add("Typ karty (NIE WiFi)", f"Wired Ethernet: {a.name}", "PASS")
+            self._add("Adapter type", f"Wired: {a.name}", "PASS")
         if a.status == "Up":
             self._add("Link UP", f"Status={a.status}, speed={a.link_speed}", "PASS")
         elif a.status == "Disconnected":
-            self._add("Link UP", "Kabel odpiety", "FAIL", "Podlacz kabel Ethernet do routera")
+            self._add("Link UP", "Cable unplugged", "FAIL", "Connect an Ethernet cable to the router")
         else:
             self._add("Link UP", f"Status={a.status}", "WARN", blocking=False)
 
@@ -146,27 +146,27 @@ class SafetyChecker:
         try:
             net = ipaddress.ip_network(f"{self.model.post_flash_ip}/{self.model.subnet_prefix}", strict=False)
             if ipaddress.ip_address(self.pc_ip) in net:
-                self._add("PC IP w subnet routera", f"{self.pc_ip} in {net}", "PASS")
+                self._add("PC IP subnet", f"{self.pc_ip} in {net}", "PASS")
             else:
-                self._add("PC IP w subnet routera", f"{self.pc_ip} NIE jest w {net} (adres po flashu {self.model.post_flash_ip})",
-                          "WARN", f"Zalecane: {self.model.pc_ip}", blocking=False, fixable=True)
+                self._add("PC IP subnet", f"{self.pc_ip} is not in {net} (router address after flash: {self.model.post_flash_ip})",
+                          "WARN", f"Recommended: {self.model.pc_ip}", blocking=False, fixable=True)
         except ValueError as e:
-            self._add("PC IP w subnet routera", f"Subnet check error: {e}", "WARN", blocking=False)
+            self._add("PC IP subnet", f"Subnet check error: {e}", "WARN", blocking=False)
 
     def _router_silent(self):
         ip = self.model.router_ip
         if router_is_alive(ip, timeout_ms=300):
-            self._add("Router NIE odpowiada (powinien byc cegla)", f"{ip} ODPOWIADA na ping!", "FAIL",
-                      "Router dziala normalnie albo to inne urzadzenie pod tym adresem. "
-                      "Cegla w trybie upgrade nie odpowiada na ping.")
+            self._add("Router silent", f"{ip} answers ping", "FAIL",
+                      "Router works normally, or another device owns this address. "
+                      "A bricked router in upgrade mode does not answer ping.")
         else:
-            self._add("Router NIE odpowiada (powinien byc cegla)", f"{ip} nie odpowiada (OK)", "PASS")
+            self._add("Router silent", f"{ip} does not answer (expected)", "PASS")
 
     def _signing(self):
         m = self.model
         if m.signed_only:
-            self._add("Podpis firmware", f"{m.name} przyjmuje tylko obrazy podpisane przez Huawei", "WARN",
-                      "Uzyj oficjalnego/podpisanego obrazu (np. *_main_debug.bin z procedury w notes modelu). "
-                      "Wlasne/zmodyfikowane obrazy zostana odrzucone.", blocking=False)
+            self._add("Image signature", f"{m.name} accepts only Huawei-signed images", "WARN",
+                      "Use an official signed image (for example *_main_debug.bin, see model notes). "
+                      "Modified images are rejected.", blocking=False)
         else:
-            self._add("Podpis firmware", f"{m.name}: brak informacji o wymuszaniu podpisu", "PASS")
+            self._add("Image signature", f"{m.name}: no information about signature enforcement", "PASS")

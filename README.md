@@ -2,6 +2,8 @@
 
 Python reimplementation of Huawei's Multicast Upgrade Tool (MUT, `HuaweiMUT.exe`). It sends a firmware image to a router that sits in its bootloader upgrade mode, over UDP multicast `224.0.0.119:13456`. Tkinter GUI and CLI, Windows, Python 3.8+, no third-party packages.
 
+![GUI](docs/gui.png)
+
 ## What it does
 
 - Builds the MUT packets (62-byte header + 1024-byte chunk, opcodes INIT / DATA / LAST, per-chunk CRC32) and sends them in repeated passes.
