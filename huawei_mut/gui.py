@@ -899,7 +899,7 @@ class UnbrickGUI:
             f"  4PDA + XDA + OpenWrt - hardware analysis & recovery procedures\n\n"
             f"Disclaimer: Uzywasz na wlasna odpowiedzialnosc.\n"
             f"WS7200/AX3: wgrywaj tylko obrazy podpisane przez Huawei (patrz opis modelu).\n"
-            f"Patrz _research/FINAL_REPORT.md."
+            f"Patrz docs/research/FINAL_REPORT.md."
         )
         messagebox.showinfo(f"About {APP_NAME}", msg)
 

@@ -38,7 +38,7 @@ Plik z tekstami: na razie inline w `unbrick_tool.py`, w przyszłości `i18n/*.js
 
 ### 5. Bug reports
 Jeśli znalazłeś bug:
-- Sprawdź `_research/FINAL_REPORT.md` (może to known issue dla WS7200)
+- Sprawdź `docs/research/FINAL_REPORT.md` (może to known issue dla WS7200)
 - Otwórz issue z:
   - Wersja Pythona (`python --version`)
   - Wersja Windows
@@ -67,7 +67,7 @@ python -m ruff check unbrick_tool.py
 
 ```powershell
 python _test_audit.py     # static analysis + import test (28 checks)
-python _test_gui_smoke.py # GUI launch + auto-close (sanity)
+python tests/gui_smoke.py # GUI launch + auto-close (sanity)
 ```
 
 ## PR guidelines
@@ -102,10 +102,10 @@ unbrick_tool.py (~2700 linii):
   9. Main entry
 
 Documentation:
-  _research/PROTOKOL.md   - byte-by-byte MUT protocol
-  _research/MODELS.md     - 12 supported models
-  _research/SAFETY.md     - 30+ safety checks
-  _research/FINAL_REPORT.md - WS7200 secure boot analysis
+  docs/research/PROTOKOL.md   - byte-by-byte MUT protocol
+  docs/research/MODELS.md     - 12 supported models
+  docs/research/SAFETY.md     - 30+ safety checks
+  docs/research/FINAL_REPORT.md - WS7200 secure boot analysis
 ```
 
 ## License

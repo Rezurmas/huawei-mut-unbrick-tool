@@ -34,7 +34,7 @@ The report is a single user's account (OpenWrt forum, topic "Support for Huawei 
 5. Start the transfer. Solid red means packets are not arriving. Slow red blinking means flash is being written, do not power off. Solid green means done.
 6. Power cycle. Orange-red LED is expected. Set the PC to 192.168.1.5/24, run `telnet 192.168.1.1` and enter `diag restore default`.
 
-Earlier versions of this project claimed secure boot makes software recovery impossible for these models. The report above contradicts that for signed images, so the claim was removed. If signed images fail, hardware recovery (UART or a NAND programmer) remains the fallback; see `_research/`.
+Earlier versions of this project claimed secure boot makes software recovery impossible for these models. The report above contradicts that for signed images, so the claim was removed. If signed images fail, hardware recovery (UART or a NAND programmer) remains the fallback; see `docs/research/`.
 
 ## Usage
 
@@ -53,9 +53,12 @@ python -m huawei_mut fw.bin --model "WS7200 / AX3 Pro" --pc-ip 192.168.1.5 -v
 ## Layout
 
 ```
-huawei_mut/   constants, models, protocol, network, safety, engine, gui, cli
-tests/        unit tests (python -m unittest discover -s tests)
-_research/    earlier analysis notes
+huawei_mut/      application package: constants, models, protocol, network, safety, engine, gui, cli
+unbrick_tool.py  thin launcher (python unbrick_tool.py ...)
+tests/           unit tests (python -m unittest discover -s tests) and GUI smoke test
+scripts/         PowerShell helpers and the older standalone Python scripts
+firmware-ini/    example .ini files for WS7200 firmware versions
+docs/research/   analysis notes   docs/nand_recovery/   hardware recovery guides
 ```
 
 ## Notes and limits

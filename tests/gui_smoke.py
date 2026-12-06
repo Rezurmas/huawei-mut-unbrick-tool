@@ -3,7 +3,8 @@ import sys
 import threading
 import time
 
-sys.path.insert(0, '.')
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from huawei_mut.gui import UnbrickGUI
 from huawei_mut.models import MODELS
 from huawei_mut.network import NetworkManager

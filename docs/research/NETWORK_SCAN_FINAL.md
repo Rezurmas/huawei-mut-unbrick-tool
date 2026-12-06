@@ -100,10 +100,10 @@ Czyli **klips na chip wlutowany w router = często NIE działa**, bo:
 
 - Jeśli **chcesz internet jak najszybciej** → kup nowy używany router (~200 zł)
 
-- Jeśli **niezdecydowany** → zostaw cegłę, dokumentacja jest w `_research/`,
+- Jeśli **niezdecydowany** → zostaw cegłę, dokumentacja jest w `docs/research/`,
   możesz wrócić do tego za miesiąc/rok
 
-## Pliki źródłowe w `_research/`
+## Pliki źródłowe w `docs/research/`
 - `FINAL_REPORT.md` - software-only analysis
 - `HARDWARE_FOUND.md` - hardware components 
 - `NETWORK_SCAN_FINAL.md` - this file
